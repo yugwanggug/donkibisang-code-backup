@@ -1,0 +1,38 @@
+[Unit]
+Description=NPAY encrypted off-VPS backup to Cloudflare R2
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/npay/npay.env
+ConditionPathExists=/etc/npay/backup.env
+ConditionPathExists=/var/lib/npay-backup/key-policy.json
+ConditionPathIsDirectory=/var/lib/npay-backup/work
+ConditionPathExists=/opt/npay/dist/public/index.html
+ConditionFileIsExecutable=/opt/npay-runtime/current/bin/node
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile=/etc/npay/npay.env
+EnvironmentFile=/etc/npay/backup.env
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+WorkingDirectory=/opt/npay
+ExecStart=/usr/bin/timeout --signal=TERM --kill-after=60s 6h /opt/npay-runtime/current/bin/node /opt/npay/deploy/new-vps/backup/run.cjs
+TimeoutStartSec=6h
+TimeoutStopSec=75s
+KillMode=control-group
+PrivateTmp=true
+ProtectProc=invisible
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/npay-backup /var/lib/npay-backup/work
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

@@ -1,0 +1,36 @@
+[Unit]
+Description=Verify the latest NPAY encrypted R2 backup in an isolated recovery database
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/npay/npay.env
+ConditionPathExists=/etc/npay/backup.env
+ConditionPathExists=/opt/npay/dist/public/index.html
+ConditionFileIsExecutable=/opt/npay-runtime/current/bin/node
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+AmbientCapabilities=CAP_SETUID
+EnvironmentFile=/etc/npay/npay.env
+EnvironmentFile=/etc/npay/backup.env
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+WorkingDirectory=/opt/npay
+ExecStart=/usr/bin/timeout --signal=TERM --kill-after=60s 6h /opt/npay-runtime/current/bin/node /opt/npay-backup/verify.cjs
+TimeoutStartSec=6h
+TimeoutStopSec=75s
+KillMode=control-group
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/npay-backup
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

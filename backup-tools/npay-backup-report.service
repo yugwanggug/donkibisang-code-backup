@@ -1,0 +1,26 @@
+[Unit]
+Description=Flush queued NPAY backup monitor reports
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile=/etc/npay-backup/monitor.env
+UMask=0077
+ExecStart=/opt/npay-runtime/current/bin/node /opt/npay-backup/monitor-client.cjs --flush
+TimeoutStartSec=1min
+KillMode=control-group
+PrivateTmp=true
+ProtectProc=invisible
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/npay-backup
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

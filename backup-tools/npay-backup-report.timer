@@ -1,0 +1,13 @@
+[Unit]
+Description=Retry queued NPAY backup monitor reports every five minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+RandomizedDelaySec=0
+AccuracySec=1us
+Persistent=true
+Unit=npay-backup-report.service
+
+[Install]
+WantedBy=timers.target

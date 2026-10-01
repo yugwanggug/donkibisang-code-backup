@@ -1,0 +1,13 @@
+[Unit]
+Description=Twice-daily paired NPAY off-VPS backups
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+OnCalendar=*-*-* 15:00:00 UTC
+RandomizedDelaySec=0
+AccuracySec=1us
+Persistent=true
+Unit=npay-backup.service
+
+[Install]
+WantedBy=timers.target

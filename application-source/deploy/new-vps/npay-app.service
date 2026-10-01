@@ -1,0 +1,27 @@
+[Unit]
+Description=NPAY application (requires verified production data)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/npay/npay.env
+ConditionPathExists=/etc/npay/production-data-ready
+
+[Service]
+Type=simple
+User=npay
+Group=npay
+WorkingDirectory=/opt/npay
+Environment=NODE_ENV=production
+Environment=PORT=3000
+EnvironmentFile=/etc/npay/npay.env
+ExecStartPre=/usr/bin/test -f /opt/npay/dist/public/index.html
+ExecStart=/opt/npay-runtime/current/bin/node /opt/npay/dist/index.cjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

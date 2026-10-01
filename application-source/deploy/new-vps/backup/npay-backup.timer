@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily NPAY encrypted off-VPS backup
+
+[Timer]
+OnCalendar=*-*-* 19:00:00 UTC
+RandomizedDelaySec=5m
+AccuracySec=1m
+Persistent=true
+Unit=npay-backup.service
+
+[Install]
+WantedBy=timers.target
