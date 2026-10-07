@@ -12,6 +12,7 @@ const { verifyKeyPolicy } = require("./key-policy.cjs");
 const DEFAULT_ENDPOINT =
   "https://037e558eb29f5987801245db9888ec59.r2.cloudflarestorage.com";
 const DEFAULT_BUCKET = "unlistedpro-vps-backups";
+const ACTIVE_TLS_DOMAIN = "unlisted-pro.net";
 const DEFAULT_PATHS = Object.freeze({
   appRoot: "/opt/npay",
   runtimeCurrent: "/opt/npay-runtime/current",
@@ -92,15 +93,15 @@ const DEFAULT_PATHS = Object.freeze({
       allowedRoot: "/etc/letsencrypt",
     },
     {
-      source: "/etc/letsencrypt/renewal/unlistedpro.net.conf",
-      target: "etc/letsencrypt/renewal/unlistedpro.net.conf",
+      source: `/etc/letsencrypt/renewal/${ACTIVE_TLS_DOMAIN}.conf`,
+      target: `etc/letsencrypt/renewal/${ACTIVE_TLS_DOMAIN}.conf`,
       required: true,
       allowedRoot: "/etc/letsencrypt",
       mode: 0o600,
     },
     ...["cert", "chain", "fullchain", "privkey"].map((name) => ({
-      source: `/etc/letsencrypt/live/unlistedpro.net/${name}.pem`,
-      target: `etc/letsencrypt/live/unlistedpro.net/${name}.pem`,
+      source: `/etc/letsencrypt/live/${ACTIVE_TLS_DOMAIN}/${name}.pem`,
+      target: `etc/letsencrypt/live/${ACTIVE_TLS_DOMAIN}/${name}.pem`,
       required: true,
       allowSymlink: "letsencrypt-pem",
       allowedRoot: "/etc/letsencrypt",

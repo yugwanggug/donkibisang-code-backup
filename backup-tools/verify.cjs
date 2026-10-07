@@ -425,7 +425,17 @@ function validateManifest(manifest) {
   }
 }
 
+function recoveryTlsDomain(manifest) {
+  const domains = new Set(manifest.criticalFiles.flatMap((entry) => {
+    const match = /^recovery-config\/etc\/letsencrypt\/renewal\/(unlistedpro\.net|unlisted-pro\.net)\.conf$/.exec(entry.path);
+    return match ? [match[1]] : [];
+  }));
+  if (domains.size !== 1) throw safeFailure("backup must identify one supported recovery TLS domain");
+  return [...domains][0];
+}
+
 function assertRequiredRestoredContent(bundleRoot, manifest) {
+  const domain = recoveryTlsDomain(manifest);
   const criticalFiles = new Map(manifest.criticalFiles.map((entry) => [entry.path, entry]));
   for (const relativePath of [
     "database/database.dump",
@@ -443,11 +453,11 @@ function assertRequiredRestoredContent(bundleRoot, manifest) {
     "recovery-config/etc/nginx/sites-available/npay-default",
     "recovery-config/etc/nginx/conf.d/npay-cloudflare-realip.conf",
     "recovery-config/etc/letsencrypt/renewal-hooks/deploy/npay-reload-nginx",
-    "recovery-config/etc/letsencrypt/renewal/unlistedpro.net.conf",
-    "recovery-config/etc/letsencrypt/live/unlistedpro.net/cert.pem",
-    "recovery-config/etc/letsencrypt/live/unlistedpro.net/chain.pem",
-    "recovery-config/etc/letsencrypt/live/unlistedpro.net/fullchain.pem",
-    "recovery-config/etc/letsencrypt/live/unlistedpro.net/privkey.pem",
+    `recovery-config/etc/letsencrypt/renewal/${domain}.conf`,
+    `recovery-config/etc/letsencrypt/live/${domain}/cert.pem`,
+    `recovery-config/etc/letsencrypt/live/${domain}/chain.pem`,
+    `recovery-config/etc/letsencrypt/live/${domain}/fullchain.pem`,
+    `recovery-config/etc/letsencrypt/live/${domain}/privkey.pem`,
   ];
   for (const relativePath of requiredRecoveryFiles) {
     const entry = criticalFiles.get(relativePath);
@@ -513,12 +523,13 @@ function compareCriticalFiles(actual, expected) {
 }
 
 async function validateRequiredRecoveryMaterial(bundleRoot, manifest, signal) {
+  const domain = recoveryTlsDomain(manifest);
   const files = new Map(manifest.criticalFiles.map((entry) => [entry.path, entry]));
   const pemHeaders = new Map([
-    ["recovery-config/etc/letsencrypt/live/unlistedpro.net/cert.pem", "-----BEGIN CERTIFICATE-----"],
-    ["recovery-config/etc/letsencrypt/live/unlistedpro.net/chain.pem", "-----BEGIN CERTIFICATE-----"],
-    ["recovery-config/etc/letsencrypt/live/unlistedpro.net/fullchain.pem", "-----BEGIN CERTIFICATE-----"],
-    ["recovery-config/etc/letsencrypt/live/unlistedpro.net/privkey.pem", "private-key"],
+    [`recovery-config/etc/letsencrypt/live/${domain}/cert.pem`, "-----BEGIN CERTIFICATE-----"],
+    [`recovery-config/etc/letsencrypt/live/${domain}/chain.pem`, "-----BEGIN CERTIFICATE-----"],
+    [`recovery-config/etc/letsencrypt/live/${domain}/fullchain.pem`, "-----BEGIN CERTIFICATE-----"],
+    [`recovery-config/etc/letsencrypt/live/${domain}/privkey.pem`, "private-key"],
   ]);
   for (const [relativePath, expectedHeader] of pemHeaders) {
     throwIfAborted(signal);
@@ -1273,6 +1284,7 @@ module.exports = {
   dropDatabase,
   makeDatabaseName,
   readSuccessMetadata,
+  recoveryTlsDomain,
   runVerification,
   validateArchiveLink,
   validateArchivePath,

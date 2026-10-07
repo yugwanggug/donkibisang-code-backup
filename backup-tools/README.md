@@ -218,11 +218,14 @@ helper via `runuser`. The helper connects using the deployed `pg` module and:
   `/etc/nginx/sites-available/npay-domain`, `npay-default`, their actual
   `/etc/nginx/sites-enabled/` symlinks, and
   `/etc/nginx/conf.d/npay-cloudflare-realip.conf`. The required
-  `/etc/letsencrypt/live/unlistedpro.net/{cert,chain,fullchain,privkey}.pem`
+  `/etc/letsencrypt/live/unlisted-pro.net/{cert,chain,fullchain,privkey}.pem`
   symlinks are resolved only within `/etc/letsencrypt`; their PEM bytes are
   materialized as regular mode-`0600` copies at the same absolute-layout paths
   under recovery-config. The Certbot renewal config and
   `/etc/letsencrypt/renewal-hooks/deploy/npay-reload-nginx` are also included.
+  Older encrypted archives retain their historical TLS domain and remain
+  verifiable. Restoring an old archive must not reactivate a retired domain:
+  issue the active domain's certificate and update nginx before serving traffic.
   Internal application/runtime/dependency links and enabled nginx symlinks are
   rewritten as relative links within the staged recovery tree. Missing required
   recovery files, dangling links, external links, or invalid TLS PEM material
