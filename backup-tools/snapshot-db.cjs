@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 
-const APP_ROOT = "/opt/npay";
+const APP_ROOT = require("./layout.cjs").appRoot;
 const NODE_MODULES = path.join(APP_ROOT, "node_modules");
 const PG_DUMP = "/usr/bin/pg_dump";
 let snapshotPhase = "settings";

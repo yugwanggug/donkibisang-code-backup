@@ -1,5 +1,30 @@
 # VPS가 없어졌을 때 복구하기
 
+## 현재 릴리스형 서버의 복구 주의사항
+
+`recovery-config/etc/npay/backup-layout.json`에
+`{"profile":"preserved-release-v1"}`가 있으면 아래 레거시 경로를 그대로 적용하지 않는다.
+`application/dist`, `application/node_modules`, `application/uploads`는
+`/opt/npay/releases/<복구시각>/application/`에, `runtime/current`의 실제 디렉터리는
+같은 릴리스의 `runtime/` 아래에 복구한다. 기존 서비스의
+`/opt/npay/current/runtime/current/bin/node` 경로가 복구한 런타임을 가리키도록
+`runtime/current` 및 `/opt/npay/current` 링크를 먼저 구성한다.
+원본 서버가 아직 실행 중이면 중복 운영을 시작하지 않는다.
+
+격리 검증의 PostgreSQL 계정용 실행 파일은 원본 Node 바이너리와 바이트가
+같은 `/opt/npay-backup-runtime/bin/node` 사본(root 소유, 0755)만 공개한다.
+이 목적으로 운영 릴리스나 비밀 설정이 들어 있는 복구 폴더의 권한을 넓히지 않는다.
+
+`application/source`는 운영 앱을 덮어쓰거나 재빌드하는 데 쓰지 않고,
+`/opt/npay-backup-source/current`에 root 전용으로 보관한다.
+`backup-tools/`는 `/opt/npay-backup`에 root 소유로 배치한다.
+실제 운영 유닛은 `npay.service`, 도메인은 `unlistedpro-st.net`이다.
+인증서·Nginx 설정·웹소켓 설정·앱 환경설정과 UTC 시간대를 함께 복구한다.
+비밀 입력으로 R2 접근 설정과 암호화 키의 연속성을 확보하고, 기존
+`monitor.env`를 root:root·0600으로 보존한다. 신규 GitHub 전용 키는
+`yugwanggug/donkibisang-code-backup`에 쓰기 가능한 Deploy key로 별도 승인한다.
+운영 DB는 별도 승인된 복구 절차에서만 복원하며, 검증은 격리 DB에서 먼저 수행한다.
+
 현재 운영 도메인은 `unlisted-pro.net`이다. 도메인 변경 전 백업에 남아 있는 기존 도메인과 인증서는 과거 복구 자료로만 보존한다. 과거 백업을 복원하더라도 기존 도메인을 다시 연결하지 말고 현재 도메인 인증서를 재발급하고 Nginx를 변경한 후 서비스를 시작한다.
 
 이 문서와 `crypto.cjs`, 백업 실행 도구·서비스 파일은 암호화된 백업과 별도로 비공개 R2의 `npay/recovery-tools/`에 보관한다. 복호화 도구가 암호화 파일 안에만 있어서 사용할 수 없는 상황을 피하기 위한 구성이다. 이 문서에는 실제 비밀번호나 접근 키를 기록하지 않는다.

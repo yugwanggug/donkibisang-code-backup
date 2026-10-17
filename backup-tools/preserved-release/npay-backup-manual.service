@@ -1,0 +1,38 @@
+[Unit]
+Description=Manual paired NPAY off-VPS backup verification
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/npay/npay.env
+ConditionPathExists=/etc/npay/backup.env
+ConditionPathExists=/var/lib/npay-backup/key-policy.json
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+AmbientCapabilities=CAP_SETUID
+EnvironmentFile=/etc/npay/npay.env
+EnvironmentFile=/etc/npay/backup.env
+EnvironmentFile=/etc/npay-backup/monitor.env
+Environment=NPAY_BACKUP_MODE=manual
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+WorkingDirectory=/opt/npay/current/application
+ExecStart=/opt/npay/current/runtime/current/bin/node /opt/npay-backup/coordinate.cjs --manual
+TimeoutStartSec=6h
+TimeoutStopSec=75s
+KillMode=control-group
+PrivateTmp=true
+ProtectProc=invisible
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/npay-backup
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

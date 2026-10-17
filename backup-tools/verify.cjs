@@ -13,7 +13,11 @@ const { DEFAULT_BUCKET, DEFAULT_ENDPOINT, inventoryCriticalFiles } = require("./
 const { verifyKeyPolicy } = require("./key-policy.cjs");
 
 const DEFAULT_PATHS = Object.freeze({
-  activeNode: "/opt/npay-runtime/current/bin/node",
+  // Only the public, byte-identical runtime binary is exposed to postgres.
+  // The operating release and recovered secret configuration stay private.
+  activeNode: require("./layout.cjs").preserved
+    ? "/opt/npay-backup-runtime/bin/node"
+    : require("./layout.cjs").activeNode,
   stateDir: "/var/lib/npay-backup",
   runuser: "/usr/sbin/runuser",
   createdb: "/usr/bin/createdb",
@@ -427,7 +431,7 @@ function validateManifest(manifest) {
 
 function recoveryTlsDomain(manifest) {
   const domains = new Set(manifest.criticalFiles.flatMap((entry) => {
-    const match = /^recovery-config\/etc\/letsencrypt\/renewal\/(unlistedpro\.net|unlisted-pro\.net)\.conf$/.exec(entry.path);
+    const match = /^recovery-config\/etc\/letsencrypt\/renewal\/(unlistedpro-st\.net|unlistedpro\.net|unlisted-pro\.net)\.conf$/.exec(entry.path);
     return match ? [match[1]] : [];
   }));
   if (domains.size !== 1) throw safeFailure("backup must identify one supported recovery TLS domain");
@@ -446,13 +450,25 @@ function assertRequiredRestoredContent(bundleRoot, manifest) {
       throw safeFailure("backup manifest is missing required recovery content");
     }
   }
+  const preserved = criticalFiles.has("recovery-config/etc/systemd/system/npay.service");
   const requiredRecoveryFiles = [
+    ...(preserved ? [
+      "recovery-config/etc/systemd/system/npay.service",
+      "recovery-config/etc/npay/backup-layout.json",
+      "recovery-config/etc/nginx/sites-available/npay",
+      "recovery-config/etc/nginx/conf.d/npay-websocket.conf",
+      "recovery-config/etc/timezone",
+      "recovery-config/etc/letsencrypt/renewal-hooks/deploy/npay-nginx-reload",
+      "backup-tools/run.cjs",
+      "backup-tools/layout.cjs",
+    ] : [
     "recovery-config/etc/npay/production-data-ready",
     "recovery-config/etc/systemd/system/npay-app.service",
     "recovery-config/etc/nginx/sites-available/npay-domain",
     "recovery-config/etc/nginx/sites-available/npay-default",
-    "recovery-config/etc/nginx/conf.d/npay-cloudflare-realip.conf",
     "recovery-config/etc/letsencrypt/renewal-hooks/deploy/npay-reload-nginx",
+    ]),
+    "recovery-config/etc/nginx/conf.d/npay-cloudflare-realip.conf",
     `recovery-config/etc/letsencrypt/renewal/${domain}.conf`,
     `recovery-config/etc/letsencrypt/live/${domain}/cert.pem`,
     `recovery-config/etc/letsencrypt/live/${domain}/chain.pem`,
@@ -465,7 +481,9 @@ function assertRequiredRestoredContent(bundleRoot, manifest) {
       throw safeFailure("backup is missing required regular recovery config material");
     }
   }
-  for (const [relativePath, target] of [
+  for (const [relativePath, target] of (preserved ? [
+    ["recovery-config/etc/nginx/sites-enabled/npay", "../sites-available/npay"],
+  ] : [
     [
       "recovery-config/etc/nginx/sites-enabled/npay-domain",
       "../sites-available/npay-domain",
@@ -474,7 +492,7 @@ function assertRequiredRestoredContent(bundleRoot, manifest) {
       "recovery-config/etc/nginx/sites-enabled/npay-default",
       "../sites-available/npay-default",
     ],
-  ]) {
+  ])) {
     const entry = criticalFiles.get(relativePath);
     if (!entry || entry.type !== "symlink" || entry.target !== target) {
       throw safeFailure("backup nginx recovery links are invalid");
@@ -757,7 +775,7 @@ async function validateTarArchive(archivePath, signal) {
       if (
         memberPath !== "npay-backup"
         && memberPath !== "npay-backup/manifest.json"
-        && !["database", "application", "runtime", "recovery-config"].includes(firstChild)
+        && !["database", "application", "runtime", "recovery-config", "backup-tools"].includes(firstChild)
       ) {
         throw safeFailure("backup archive contains an unexpected bundle path");
       }
@@ -865,6 +883,8 @@ async function validateRestoredBundle(bundleRoot, manifest, signal) {
     "application/uploads",
     "runtime/current",
     "recovery-config",
+    ...(manifest.criticalFiles.some(entry => entry.path.startsWith("backup-tools/"))
+      ? ["backup-tools"] : []),
   ], signal);
   throwIfAborted(signal);
   compareCriticalFiles(actual, manifest.criticalFiles);

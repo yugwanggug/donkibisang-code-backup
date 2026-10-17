@@ -1,5 +1,56 @@
 # NPAY off-VPS backups
 
+## Current preserved-release deployment
+
+The current server uses `/etc/npay/backup-layout.json` containing exactly
+`{"profile":"preserved-release-v1"}`. This is non-secret, root-owned and not
+group/world-writable; it is readable by `npay` for the snapshot helper.
+Private identity files remain under root-only `/etc/npay-backup` (0700).
+Without this explicit profile the tools retain the legacy layout below.
+
+The active application and runtime are `/opt/npay/current/application` and
+`/opt/npay/current/runtime/current`. The production unit is `npay.service`;
+Nginx uses `sites-available/npay`, `sites-enabled/npay`, and the existing
+`npay-nginx-reload` certificate hook for `unlistedpro-st.net`. Do not create
+dummy readiness markers, change the production service, or rename its
+configuration just to satisfy legacy backup paths. Install the existing units
+with the corresponding `preserved-release/*.conf` drop-ins.
+
+The recovered running application contains build/dependencies/uploads but no
+editable source. Its source baseline is separately preserved at
+`/opt/npay-backup-source/current` (root-private), recovered from the authenticated
+R2 archive **only after every archived build digest matches the operating
+build**. GitHub exports that baseline and the independently installed backup
+tools, never a zero-file source snapshot. Future operating code changes must
+update this baseline with their matching source; do not substitute local
+workspace code or rebuild the operating app from a masked GitHub snapshot.
+
+New encrypted archives contain the exact active build, dependencies, runtime,
+uploads, this source baseline, recovery configuration and `backup-tools/`.
+The verifier supports both legacy archives and the preserved-release recovery
+configuration and checks the additional backup-tool hashes.
+
+The PostgreSQL proof subprocess cannot traverse the private operating release.
+Install only the byte-identical Node binary at
+`/opt/npay-backup-runtime/bin/node` with root ownership and mode 0755; compare it
+against the active binary when provisioning or changing the runtime. The
+verifier uses this binary only for its restricted PostgreSQL-account helper.
+Do not make the operating release or extracted recovery secrets accessible to
+`postgres` to solve a runtime access error.
+
+Use `npay-backup-manual.service` for manual paired checks. It explicitly passes
+`--manual`; do not rely on changing the system manager's environment or count a
+manual check as a scheduled slot. The normal timer remains 03:00/15:00 UTC
+(12:00/00:00 KST), and report retries run separately every five minutes.
+
+The one-time `restore-backup-identity.cjs` accepts the three backup secrets only
+on stdin. It authenticates the previous encrypted archive, reads only bounded
+regular identity metadata, restores the existing monitor identity, and pins
+the same proven passphrase/key version. The missing policy verifier is
+re-established with a fresh salt; no passphrase is rotated. It never restores
+the archived database or runs archived code. Treat any extracted historical
+source as private, and keep secret inputs and policy material out of logs.
+
 This root-owned coordinator starts the existing encrypted Cloudflare R2 backup
 engine and the separate GitHub backup worker in parallel on each trigger. The R2
 engine makes a read-only PostgreSQL snapshot, packages the operating

@@ -7,7 +7,7 @@ const { spawn } = require("node:child_process");
 const monitor = require("./monitor-client.cjs");
 const { latestScheduledSlot, resolveMode } = require("./schedule.cjs");
 
-const NODE = "/opt/npay-runtime/current/bin/node";
+const NODE = require("./layout.cjs").activeNode;
 const STATE_DIR = "/var/lib/npay-backup";
 const R2_SUCCESS = path.join(STATE_DIR, "last-success.json");
 const MAX_STDOUT_BYTES = 64 * 1024;

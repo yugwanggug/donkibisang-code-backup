@@ -4,13 +4,14 @@ const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
 const { acquireLock, runChild } = require("./run.cjs");
+const layout = require("./layout.cjs");
 
 const REPOSITORY = "yugwanggug/donkibisang-code-backup";
 const REMOTE_URL = `git@github.com:${REPOSITORY}.git`;
 const BRANCH = "vps-backup";
 const REDACTION_LOG = "BACKUP_REDACTIONS.md";
 const DEFAULT_PATHS = Object.freeze({
-  appRoot: "/opt/npay",
+  appRoot: layout.sourceRoot,
   backupToolsRoot: "/opt/npay-backup",
   stateDir: "/var/lib/npay-backup/github",
   sshKey: "/etc/npay-backup/github-donkibisang-backup-ed25519",
@@ -1376,6 +1377,9 @@ async function runGithubBackup({
   }
 
   const appRoot = await resolveSourceRoot(paths.appRoot, "application source", undefined);
+  if (layout.preserved && !fs.existsSync(path.join(appRoot, "package.json"))) {
+    throw new Error("Operating source baseline is unavailable; refusing an empty code backup");
+  }
   const toolsRoot = await resolveSourceRoot(
     paths.backupToolsRoot,
     "root backup tools",
@@ -1563,6 +1567,9 @@ async function runGithubBackupAudit({
   }
 
   const appRoot = await resolveSourceRoot(paths.appRoot, "application source", undefined);
+  if (layout.preserved && !fs.existsSync(path.join(appRoot, "package.json"))) {
+    throw new Error("Operating source baseline is unavailable; refusing an empty code backup");
+  }
   const toolsRoot = await resolveSourceRoot(
     paths.backupToolsRoot,
     "root backup tools",
