@@ -30,6 +30,7 @@ const formatPct = (n: number) =>
   n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const KOREAN_STOCK_LIST = [
+  "넥스아이",
   "삼성전자","SK하이닉스","LG에너지솔루션","삼성바이오로직스","현대자동차","기아","셀트리온","KB금융","POSCO홀딩스","신한지주",
   "삼성SDI","LG화학","NAVER","카카오","하나금융지주","현대모비스","삼성물산","SK이노베이션","LG전자","삼성생명",
   "한국전력","SK텔레콤","KT","우리금융지주","삼성화재","포스코인터내셔널","SK","한화에어로스페이스","대한항공","HMM",
@@ -83,7 +84,7 @@ function StockTransactionDialog({
     : [];
 
   useEffect(() => {
-    if (!stockName || stockSearch || stockName === "엘리스그룹" || stockName === "유캐스트") { setFetchedLogoUrl(null); setLogoImgErr(false); return; }
+    if (!stockName || stockSearch || stockName === "엘리스그룹" || stockName === "유캐스트" || stockName === "넥스아이") { setFetchedLogoUrl(null); setLogoImgErr(false); return; }
     const t = setTimeout(() => {
       fetch(`/api/stock-logo-search?name=${encodeURIComponent(stockName)}`)
         .then(r => r.json())

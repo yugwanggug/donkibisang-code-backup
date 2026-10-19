@@ -66,7 +66,8 @@ export default function StockDetailPage() {
     queryKey: ["/api/ipo-stocks"],
   });
 
-  const price = priceData?.[stockName];
+  // No verified market quote is available for this newly registered IPO.
+  const price = stockName === "넥스아이" ? undefined : priceData?.[stockName];
   const ipoData = ipoList.find(s => s.stockName === stockName);
   const extra = STOCK_EXTRA[stockName];
 
@@ -205,7 +206,7 @@ export default function StockDetailPage() {
                     ? { label: "청약기간", value: `${ipoData!.startDate} ~ ${ipoData!.endDate}`, icon: Calendar }
                     : null,
                   ipoData!.priceMin && ipoData!.priceMax
-                    ? { label: "공모가 범위", value: `${ipoData!.priceMin.toLocaleString()}원 ~ ${ipoData!.priceMax.toLocaleString()}원`, icon: BarChart3 }
+                    ? { label: ipoData!.priceMin === ipoData!.priceMax ? "공모가" : "공모가 범위", value: ipoData!.priceMin === ipoData!.priceMax ? `${ipoData!.priceMin.toLocaleString()}원` : `${ipoData!.priceMin.toLocaleString()}원 ~ ${ipoData!.priceMax.toLocaleString()}원`, icon: BarChart3 }
                     : null,
                   ipoData!.brokers
                     ? { label: "주관사", value: ipoData!.brokers, icon: Building2 }

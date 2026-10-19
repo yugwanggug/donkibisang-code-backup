@@ -17,6 +17,7 @@ function fetchDynamicLogos() {
 }
 
 const STOCK_LOGOS: Record<string, { logo: string; bg: string }> = {
+  "넥스아이": { logo: "/logos/nexi-v1.svg", bg: "#FFFFFF" },
   "유캐스트": { logo: eucastLogo, bg: "#FFFFFF" },
   "엘리스그룹": { logo: eliceLogo, bg: "#FFFFFF" },
   "마키나락스": { logo: "/logos/makinarocks.png", bg: "#111111" },
@@ -272,7 +273,7 @@ export function StockIcon({ name, size = 32 }: { name: string; size?: number }) 
   const fontSize = size <= 24 ? 10 : size <= 32 ? 13 : 14;
   const isEliceLogo = name === "엘리스그룹";
   const isEucastLogo = name === "유캐스트";
-  const containLogo = name === "브릴스" || isEucastLogo;
+  const containLogo = name === "브릴스" || isEucastLogo || name === "넥스아이";
 
   if (logoUrl && !imgError) {
     return (

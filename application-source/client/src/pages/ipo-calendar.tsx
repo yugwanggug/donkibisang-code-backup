@@ -249,7 +249,7 @@ function buildDbCalEvents(dbStocks: IpoStock[]): CalEvent[] {
         ? `${stock.priceMin.toLocaleString()} ~ ${stock.priceMax.toLocaleString()}원`
         : "-",
       competition: stock.competitionRate || "-",
-      logoUrl: null,
+      logoUrl: stock.stockName === "넥스아이" ? "/logos/nexi-v1.svg" : null,
       iconType: "square",
       isBar: true,
     });
