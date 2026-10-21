@@ -1,0 +1,25 @@
+[Unit]
+Description=Retry NPAY direct Telegram backup notifications
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/opt/npay/current/runtime/current/bin/node /opt/npay-backup/telegram-notifier.cjs --flush
+TimeoutStartSec=150
+KillMode=control-group
+PrivateTmp=true
+ProtectProc=invisible
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/npay-backup
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

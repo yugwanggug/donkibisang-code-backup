@@ -223,6 +223,14 @@ async function queueReport(report, options = {}) {
     await fs.unlink(temporaryPath).catch(() => {});
     throw new Error("OUTBOX_WRITE");
   }
+  try {
+    await require("./telegram-notifier.cjs").enqueueOutcome(report, {
+      configFile: options.telegramConfigFile,
+      stateDir: options.telegramStateDir,
+    });
+  } catch {
+    process.stderr.write("Direct Telegram report could not be queued; external monitor report is retained.\n");
+  }
   return filePath;
 }
 
@@ -277,6 +285,15 @@ async function deliverFile(filePath, options) {
 }
 
 async function flushOutbox(options = {}) {
+  try {
+    await require("./telegram-notifier.cjs").flush({
+      configFile: options.telegramConfigFile,
+      stateDir: options.telegramStateDir,
+      fetch: options.telegramFetch,
+    });
+  } catch {
+    process.stderr.write("Direct Telegram delivery is pending; private queue will be retried.\n");
+  }
   const outboxDir = options.outboxDir || DEFAULT_OUTBOX;
   try {
     await ensurePrivateOutbox(outboxDir);
@@ -363,6 +380,7 @@ if (require.main === module) {
 
 module.exports = {
   DEFAULT_OUTBOX,
+  acquireFlushLock,
   deliverFile,
   flushOutbox,
   getEndpoint,

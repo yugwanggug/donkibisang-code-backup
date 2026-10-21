@@ -40,6 +40,19 @@ const DEFAULT_PATHS = Object.freeze({
       secret: true,
     },
     {
+      source: "/etc/npay-backup/telegram.json",
+      target: "etc/npay-backup/telegram.json",
+      secret: true,
+    },
+    {
+      source: "/etc/systemd/system/npay-backup-telegram.service",
+      target: "etc/systemd/system/npay-backup-telegram.service",
+    },
+    {
+      source: "/etc/systemd/system/npay-backup-telegram.timer",
+      target: "etc/systemd/system/npay-backup-telegram.timer",
+    },
+    {
       source: "/etc/npay/production-data-ready",
       target: "etc/npay/production-data-ready",
       required: true,
