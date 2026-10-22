@@ -17,6 +17,7 @@ function fetchDynamicLogos() {
 }
 
 const STOCK_LOGOS: Record<string, { logo: string; bg: string }> = {
+  "래블업": { logo: "/logos/lablup-v1.png", bg: "#003333" },
   "동원파츠": { logo: "/logos/dongwon-parts-v1.png", bg: "#FFFFFF" },
   "티앤이코리아": { logo: "/logos/tne-korea-v1.png", bg: "#FFFFFF" },
   "넥스아이": { logo: "/logos/nexi-v1.svg", bg: "#FFFFFF" },
@@ -275,7 +276,7 @@ export function StockIcon({ name, size = 32 }: { name: string; size?: number }) 
   const fontSize = size <= 24 ? 10 : size <= 32 ? 13 : 14;
   const isEliceLogo = name === "엘리스그룹";
   const isEucastLogo = name === "유캐스트";
-  const containLogo = name === "브릴스" || isEucastLogo || name === "넥스아이" || name === "티앤이코리아" || name === "동원파츠";
+  const containLogo = name === "브릴스" || isEucastLogo || name === "넥스아이" || name === "티앤이코리아" || name === "동원파츠" || name === "래블업";
 
   if (logoUrl && !imgError) {
     return (

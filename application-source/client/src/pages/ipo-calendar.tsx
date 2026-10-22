@@ -249,7 +249,7 @@ function buildDbCalEvents(dbStocks: IpoStock[]): CalEvent[] {
         ? `${stock.priceMin.toLocaleString()} ~ ${stock.priceMax.toLocaleString()}원`
         : "-",
       competition: stock.competitionRate || "-",
-      logoUrl: stock.stockName === "넥스아이" ? "/logos/nexi-v1.svg" : stock.stockName === "티앤이코리아" ? "/logos/tne-korea-v1.png" : stock.stockName === "동원파츠" ? "/logos/dongwon-parts-v1.png" : null,
+      logoUrl: stock.stockName === "넥스아이" ? "/logos/nexi-v1.svg" : stock.stockName === "티앤이코리아" ? "/logos/tne-korea-v1.png" : stock.stockName === "동원파츠" ? "/logos/dongwon-parts-v1.png" : stock.stockName === "래블업" ? "/logos/lablup-v1.png" : null,
       iconType: "square",
       isBar: true,
     });
