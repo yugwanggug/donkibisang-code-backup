@@ -4,8 +4,8 @@
 A securities platform for Korean unlisted stocks (비상장주식), branded as 증권플러스 비상장, matching the design and structure of ustockplus.com. Features stock rankings, IPO calendar, news, expert reports, theme-based stocks, discussion forums, and tips sections. Members can register, login, and view their stock transaction history. Administrators can manage members and process stock in/out (입고/출고) transactions.
 
 ## Architecture
-- 최신 사용자 지정 복구 대상은 `85.11.182.92`이다. `160.119.64.19` 대신 이 신규 서버에 기존 서버의 최신 암호화 R2 백업을 토대로 운영 실행본·DB·업로드·자동 백업을 복구한다. 복원 완료 전 이를 현재 가동 서버라고 단정하지 않는다.
-- 최신 승인 도메인은 `stunlistedpro.net`만이다. 사용자가 최종 선택으로 이 주소를 명시했으며 `best-wallets.net`은 사용하지 않는다. 사용자 Cloudflare 화면의 기존 A 레코드 대상은 `160.119.64.19`였으며, 새 복구 대상 `85.11.182.92`에 앱 복원과 검증을 마친 뒤 전환해야 한다. 사용자가 기존 도메인 연결을 모두 끊도록 요청했으므로 이전 도메인을 다시 앱에 연결하지 않는다. 회원의 도메인 분류와 과거 거래·접속 기록은 이 요청으로 변경하지 않는다.
+- 최신 운영 복구 대상은 `85.11.182.92`이다. `160.119.64.19` 대신 이 신규 서버에 검증된 암호화 R2 백업의 운영 실행본·DB·업로드를 복원했다. 기존 자료의 행 지문을 대조했고 앱·PostgreSQL·Nginx를 새 서버에서 가동 중이다. R2·GitHub 정기 백업과 외부 누락 감시는 앱 가동과 별개로 성공 여부를 검증한다.
+- 최신 승인 도메인은 `stunlistedpro.net`만이다. 사용자 Cloudflare 변경 후 새 서버 `85.11.182.92`에서 공개 HTTP·HTTPS 및 새 인증서를 검증했다. `best-wallets.net`과 이전 도메인을 새 서버의 앱에 연결하지 않는다. 회원의 도메인 분류와 과거 거래·접속 기록은 이 요청으로 변경하지 않는다.
 - 이전 운영 서버는 `85.11.190.34`였으며 `unlistedpro-st.net`, `stunlisted-pro.com`, `stunlistedpro.com`이 같은 앱을 제공했다. 아래 과거 VPS 구성보다 위 최신 복구 대상과 도메인 정책을 우선한다.
 - **Frontend**: React + Vite + TailwindCSS + shadcn/ui + wouter routing
 - **Backend**: Express.js with session-based auth (bcrypt password hashing)

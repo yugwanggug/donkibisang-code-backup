@@ -54,7 +54,8 @@ async function main() {
   }
   // The application uses a private local TCP password. The backup snapshot
   // deliberately connects as the npay OS user over a peer-authenticated socket.
-  const peerDatabaseUrl = `postgresql://npay@/${databaseName}?host=%2Fvar%2Frun%2Fpostgresql`;
+  const peerDatabaseUrl = `postgresql:///${databaseName}?host=%2Fvar%2Frun%2Fpostgresql`;
+  require("/opt/npay-backup/snapshot-db.cjs").connectionSettings(peerDatabaseUrl);
   await fs.writeFile("/etc/npay/backup.env",
     keys.map(key => `${key}=${JSON.stringify(values[key])}`).join("\n")
       + "\nDATABASE_URL=" + JSON.stringify(peerDatabaseUrl)
