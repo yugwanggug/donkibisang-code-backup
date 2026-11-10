@@ -13,7 +13,17 @@ const layout = require("./layout.cjs");
 const DEFAULT_ENDPOINT =
   "https://037e558eb29f5987801245db9888ec59.r2.cloudflarestorage.com";
 const DEFAULT_BUCKET = "unlistedpro-vps-backups";
-const ACTIVE_TLS_DOMAIN = layout.preserved ? "unlistedpro-st.net" : "unlisted-pro.net";
+function activeTlsDomain(env = process.env, preserved = layout.preserved) {
+  const domain = env.NPAY_BACKUP_TLS_DOMAIN
+    || (preserved ? "unlistedpro-st.net" : "unlisted-pro.net");
+  if (domain.length > 253 || !domain.includes(".")
+      || !domain.split(".").every(label =>
+        /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
+    throw new Error("Invalid backup TLS domain");
+  }
+  return domain;
+}
+const ACTIVE_TLS_DOMAIN = activeTlsDomain();
 const DEFAULT_PATHS = Object.freeze({
   appRoot: layout.appRoot,
   sourceRoot: layout.preserved ? layout.sourceRoot : undefined,
@@ -1234,6 +1244,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  activeTlsDomain,
   DEFAULT_BUCKET,
   DEFAULT_ENDPOINT,
   DEFAULT_PATHS,

@@ -9,13 +9,27 @@ const { pipeline } = require("node:stream/promises");
 const { BackupCryptoError, decryptFile, encryptFile } = require("./crypto.cjs");
 const { S3BackupError, createS3Client } = require("./s3.cjs");
 const { verifyKeyPolicy } = require("./key-policy.cjs");
+const layout = require("./layout.cjs");
 const DEFAULT_ENDPOINT =
   "https://037e558eb29f5987801245db9888ec59.r2.cloudflarestorage.com";
 const DEFAULT_BUCKET = "unlistedpro-vps-backups";
+function activeTlsDomain(env = process.env, preserved = layout.preserved) {
+  const domain = env.NPAY_BACKUP_TLS_DOMAIN
+    || (preserved ? "unlistedpro-st.net" : "unlisted-pro.net");
+  if (domain.length > 253 || !domain.includes(".")
+      || !domain.split(".").every(label =>
+        /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
+    throw new Error("Invalid backup TLS domain");
+  }
+  return domain;
+}
+const ACTIVE_TLS_DOMAIN = activeTlsDomain();
 const DEFAULT_PATHS = Object.freeze({
-  appRoot: "/opt/npay",
-  runtimeCurrent: "/opt/npay-runtime/current",
-  activeNode: "/opt/npay-runtime/current/bin/node",
+  appRoot: layout.appRoot,
+  sourceRoot: layout.preserved ? layout.sourceRoot : undefined,
+  backupToolsRoot: layout.preserved ? "/opt/npay-backup" : undefined,
+  runtimeCurrent: layout.runtimeCurrent,
+  activeNode: layout.activeNode,
   stateDir: "/var/lib/npay-backup",
   workParent: "/var/lib/npay-backup/work",
   snapshotScript: path.join(__dirname, "snapshot-db.cjs"),
@@ -29,6 +43,24 @@ const DEFAULT_PATHS = Object.freeze({
       target: "etc/npay/npay.env",
       required: true,
       secret: true,
+    },
+    {
+      source: "/etc/npay-backup/monitor.env",
+      target: "etc/npay-backup/monitor.env",
+      secret: true,
+    },
+    {
+      source: "/etc/npay-backup/telegram.json",
+      target: "etc/npay-backup/telegram.json",
+      secret: true,
+    },
+    {
+      source: "/etc/systemd/system/npay-backup-telegram.service",
+      target: "etc/systemd/system/npay-backup-telegram.service",
+    },
+    {
+      source: "/etc/systemd/system/npay-backup-telegram.timer",
+      target: "etc/systemd/system/npay-backup-telegram.timer",
     },
     {
       source: "/etc/npay/production-data-ready",
@@ -87,15 +119,15 @@ const DEFAULT_PATHS = Object.freeze({
       allowedRoot: "/etc/letsencrypt",
     },
     {
-      source: "/etc/letsencrypt/renewal/unlistedpro.net.conf",
-      target: "etc/letsencrypt/renewal/unlistedpro.net.conf",
+      source: `/etc/letsencrypt/renewal/${ACTIVE_TLS_DOMAIN}.conf`,
+      target: `etc/letsencrypt/renewal/${ACTIVE_TLS_DOMAIN}.conf`,
       required: true,
       allowedRoot: "/etc/letsencrypt",
       mode: 0o600,
     },
     ...["cert", "chain", "fullchain", "privkey"].map((name) => ({
-      source: `/etc/letsencrypt/live/unlistedpro.net/${name}.pem`,
-      target: `etc/letsencrypt/live/unlistedpro.net/${name}.pem`,
+      source: `/etc/letsencrypt/live/${ACTIVE_TLS_DOMAIN}/${name}.pem`,
+      target: `etc/letsencrypt/live/${ACTIVE_TLS_DOMAIN}/${name}.pem`,
       required: true,
       allowSymlink: "letsencrypt-pem",
       allowedRoot: "/etc/letsencrypt",
@@ -129,6 +161,37 @@ function sha256File(filePath, signal) {
     });
     if (signal?.aborted) onAbort();
   });
+}
+
+if (layout.preserved) {
+  const configs = DEFAULT_PATHS.configs;
+  const replacements = new Map([
+    ["etc/npay/production-data-ready", null],
+    ["etc/systemd/system/npay-app.service", "etc/systemd/system/npay.service"],
+    ["etc/nginx/sites-available/npay-domain", "etc/nginx/sites-available/npay"],
+    ["etc/nginx/sites-available/npay-default", null],
+    ["etc/nginx/sites-enabled/npay-domain", "etc/nginx/sites-enabled/npay"],
+    ["etc/nginx/sites-enabled/npay-default", null],
+    ["etc/letsencrypt/renewal-hooks/deploy/npay-reload-nginx",
+      "etc/letsencrypt/renewal-hooks/deploy/npay-nginx-reload"],
+  ]);
+  for (let index = configs.length - 1; index >= 0; index--) {
+    const config = configs[index];
+    if (!replacements.has(config.target)) continue;
+    const target = replacements.get(config.target);
+    if (target === null) { configs.splice(index, 1); continue; }
+    config.source = `/${target}`;
+    config.target = target;
+    if (config.linkTargetSource) {
+      config.linkTargetSource = "/etc/nginx/sites-available/npay";
+      config.linkTargetTarget = "etc/nginx/sites-available/npay";
+    }
+  }
+  configs.push(
+    { source: "/etc/npay/backup-layout.json", target: "etc/npay/backup-layout.json", required: true },
+    { source: "/etc/nginx/conf.d/npay-websocket.conf", target: "etc/nginx/conf.d/npay-websocket.conf", required: true },
+    { source: "/etc/timezone", target: "etc/timezone", required: true },
+  );
 }
 
 const trackedChildren = new Set();
@@ -387,7 +450,7 @@ function runChild(command, args, options = {}) {
               ? "file-changed"
               : /No such file or directory/.test(stderrDiagnostic)
                 ? "missing-file"
-                : "subprocess-error";
+                : stderrDiagnostic.match(/Database snapshot failed at (settings|client-module|connect|transaction|export|fingerprints|dump);/)?.[1] || "subprocess-error";
         reject(safeMessage(`backup subprocess ${path.basename(command)} failed (exit=${code}, reason=${reason}${closeSignal ? `, signal=${closeSignal}` : ""})`));
       }
     };
@@ -742,13 +805,20 @@ async function createBundle({
   await fsp.mkdir(databaseDir, { mode: 0o700 });
   await fsp.mkdir(applicationDir, { mode: 0o700 });
   await fsp.mkdir(runtimeDir, { mode: 0o700 });
-  await copyTree(paths.appRoot, path.join(applicationDir, "source"), {
+  // Resolve release aliases once so internal dependency symlinks are checked
+  // against the real tree, not a different spelling through /current.
+  const appRealPath = await fsp.realpath(paths.appRoot);
+  const sourceRealPath = await fsp.realpath(paths.sourceRoot || appRealPath);
+  await copyTree(sourceRealPath, path.join(applicationDir, "source"), {
     excludeSourceData: true,
     signal,
   });
-  await copyTree(path.join(paths.appRoot, "dist"), path.join(applicationDir, "dist"), { signal });
-  await copyTree(path.join(paths.appRoot, "node_modules"), path.join(applicationDir, "node_modules"), { signal });
-  await copyTree(path.join(paths.appRoot, "uploads"), path.join(applicationDir, "uploads"), { signal });
+  await copyTree(path.join(appRealPath, "dist"), path.join(applicationDir, "dist"), { signal });
+  await copyTree(path.join(appRealPath, "node_modules"), path.join(applicationDir, "node_modules"), { signal });
+  await copyTree(path.join(appRealPath, "uploads"), path.join(applicationDir, "uploads"), { signal });
+  if (paths.backupToolsRoot) {
+    await copyTree(await fsp.realpath(paths.backupToolsRoot), path.join(bundleRoot, "backup-tools"), { signal });
+  }
   const runtimeRealPath = await fsp.realpath(paths.runtimeCurrent);
   const runtimeStat = await fsp.stat(runtimeRealPath);
   if (!runtimeStat.isDirectory()) throw safeMessage("active Node runtime is not a directory");
@@ -773,6 +843,7 @@ async function createBundle({
     "application/uploads",
     "runtime/current",
     "recovery-config",
+    ...(paths.backupToolsRoot ? ["backup-tools"] : []),
   ], signal);
   throwIfAborted(signal);
   const manifest = {
@@ -1173,6 +1244,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  activeTlsDomain,
   DEFAULT_BUCKET,
   DEFAULT_ENDPOINT,
   DEFAULT_PATHS,

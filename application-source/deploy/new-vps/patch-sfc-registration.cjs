@@ -39,16 +39,24 @@ function patchBundle(text) {
   return CHANGES.reduce((s, [a, b]) => replaceOnce(s, a, b), text);
 }
 function prepare(distRoot, sourceRoot, logoPath, output) {
+  return prepareWithSpec({
+    expectedSha: EXPECTED_SHA256, oldAsset: OLD_ASSET, label: "sfc",
+    logo: "sfc-v1.png", changes: CHANGES, sourceChanges: SOURCE_CHANGES,
+  }, distRoot, sourceRoot, logoPath, output);
+}
+function prepareWithSpec(spec, distRoot, sourceRoot, logoPath, output) {
   const html = fs.readFileSync(path.join(distRoot, "public/index.html"), "utf8");
-  const bundle = patchBundle(fs.readFileSync(path.join(distRoot, "public", OLD_ASSET), "utf8"));
-  const asset = `/assets/index-sfc-${sha(bundle).slice(0, 16)}.js`;
+  const original = fs.readFileSync(path.join(distRoot, "public", spec.oldAsset), "utf8");
+  if (sha(original) !== spec.expectedSha) throw Error("Unrecognized frontend release");
+  const bundle = spec.changes.reduce((s, [a, b]) => replaceOnce(s, a, b), original);
+  const asset = `/assets/index-${spec.label}-${sha(bundle).slice(0, 16)}.js`;
   const files = {
     ["public" + asset]: bundle,
-    "public/index.html": replaceOnce(html, OLD_ASSET, asset),
-    "public/logos/sfc-v1.png": fs.readFileSync(logoPath),
+    "public/index.html": replaceOnce(html, spec.oldAsset, asset),
+    ["public/logos/" + spec.logo]: fs.readFileSync(logoPath),
   };
   const hashes = [];
-  for (const [file, changes] of Object.entries(SOURCE_CHANGES)) {
+  for (const [file, changes] of Object.entries(spec.sourceChanges)) {
     const text = fs.readFileSync(path.join(sourceRoot, file), "utf8");
     hashes.push(`${sha(text)}  ${file}`);
     files["source/" + file] = changes.reduce((s, [a, b]) => replaceOnce(s, a, b), text);
@@ -63,7 +71,7 @@ function prepare(distRoot, sourceRoot, logoPath, output) {
   fs.writeFileSync(path.join(output, "asset-name.txt"), asset + "\n");
   return { asset };
 }
-module.exports = { CHANGES, SOURCE_CHANGES, OLD_ASSET, patchBundle, prepare };
+module.exports = { CHANGES, SOURCE_CHANGES, OLD_ASSET, patchBundle, prepare, prepareWithSpec };
 if (require.main === module) {
   if (process.argv.length !== 6) throw Error("Expected dist, source, logo and output paths");
   console.log(JSON.stringify(prepare(...process.argv.slice(2))));

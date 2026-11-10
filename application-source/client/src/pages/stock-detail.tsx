@@ -67,7 +67,7 @@ export default function StockDetailPage() {
   });
 
   // No verified market quote is available for this newly registered IPO.
-  const price = stockName === "넥스아이" || stockName === "티앤이코리아" || stockName === "동원파츠" || stockName === "래블업" || stockName === "에스에프씨" ? undefined : priceData?.[stockName];
+  const price = stockName === "넥스아이" || stockName === "티앤이코리아" || stockName === "동원파츠" || stockName === "래블업" || stockName === "에스에프씨" || stockName === "하나에어로다이나믹스" ? undefined : priceData?.[stockName];
   const ipoData = ipoList.find(s => s.stockName === stockName);
   const extra = STOCK_EXTRA[stockName];
 
@@ -207,6 +207,9 @@ export default function StockDetailPage() {
                     : null,
                   ipoData!.priceMin && ipoData!.priceMax
                     ? { label: ipoData!.priceMin === ipoData!.priceMax ? "공모가" : "공모가 범위", value: ipoData!.priceMin === ipoData!.priceMax ? `${ipoData!.priceMin.toLocaleString()}원` : `${ipoData!.priceMin.toLocaleString()}원 ~ ${ipoData!.priceMax.toLocaleString()}원`, icon: BarChart3 }
+                    : null,
+                  stockName === "하나에어로다이나믹스"
+                    ? { label: "상장예정일", value: "2026-11-20", icon: Calendar }
                     : null,
                   ipoData!.brokers
                     ? { label: "주관사", value: ipoData!.brokers, icon: Building2 }

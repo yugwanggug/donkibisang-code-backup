@@ -4,6 +4,7 @@ const portfolioValuationPrices: Readonly<Record<string, number>> = Object.freeze
   "엘리스그룹": 90500,
   "넥스아이": 8000,
   "동원파츠": 26500,
+  "에스에프씨": 36100,
 });
 
 export function applyPortfolioValuationPrices<T>(body: T): T {
