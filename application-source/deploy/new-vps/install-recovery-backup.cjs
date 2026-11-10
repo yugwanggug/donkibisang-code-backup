@@ -43,8 +43,21 @@ async function main() {
     }) + "\n", { flag: "wx", mode: 0o600 });
   }
   await verifyKeyPolicy(policyPath, values.BACKUP_ENCRYPTION_PASSPHRASE);
+  const appEnvironment = await fs.readFile("/etc/npay/npay.env", "utf8");
+  const databaseLine = /^DATABASE_URL=(.+)$/m.exec(appEnvironment)?.[1];
+  if (!databaseLine) throw Error("Missing restored database connection");
+  const appDatabaseUrl = new URL(JSON.parse(databaseLine));
+  const databaseName = decodeURIComponent(appDatabaseUrl.pathname.replace(/^\/+/, ""));
+  if (!/^[a-z_][a-z0-9_]*$/.test(databaseName)
+      || decodeURIComponent(appDatabaseUrl.username) !== "npay") {
+    throw Error("Unexpected restored database");
+  }
+  // The application uses a private local TCP password. The backup snapshot
+  // deliberately connects as the npay OS user over a peer-authenticated socket.
+  const peerDatabaseUrl = `postgresql://npay@/${databaseName}?host=%2Fvar%2Frun%2Fpostgresql`;
   await fs.writeFile("/etc/npay/backup.env",
     keys.map(key => `${key}=${JSON.stringify(values[key])}`).join("\n")
+      + "\nDATABASE_URL=" + JSON.stringify(peerDatabaseUrl)
       + "\nNPAY_BACKUP_TLS_DOMAIN=stunlistedpro.net\n",
     { mode: 0o600 });
   await fs.copyFile(`${root}/recovery-config/etc/npay-backup/monitor.env`,
