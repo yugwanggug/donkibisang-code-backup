@@ -67,7 +67,7 @@ export default function StockDetailPage() {
   });
 
   // No verified market quote is available for this newly registered IPO.
-  const price = stockName === "넥스아이" || stockName === "티앤이코리아" || stockName === "동원파츠" || stockName === "래블업" ? undefined : priceData?.[stockName];
+  const price = stockName === "넥스아이" || stockName === "티앤이코리아" || stockName === "동원파츠" || stockName === "래블업" || stockName === "에스에프씨" ? undefined : priceData?.[stockName];
   const ipoData = ipoList.find(s => s.stockName === stockName);
   const extra = STOCK_EXTRA[stockName];
 
