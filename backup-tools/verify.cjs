@@ -9,7 +9,7 @@ const zlib = require("node:zlib");
 const { pipeline } = require("node:stream/promises");
 const { BackupCryptoError, decryptFile } = require("./crypto.cjs");
 const { S3BackupError, createS3Client } = require("./s3.cjs");
-const { DEFAULT_BUCKET, DEFAULT_ENDPOINT, inventoryCriticalFiles } = require("./run.cjs");
+const { DEFAULT_BUCKET, DEFAULT_ENDPOINT, inventoryCriticalFiles, activeTlsDomain } = require("./run.cjs");
 const { verifyKeyPolicy } = require("./key-policy.cjs");
 
 const DEFAULT_PATHS = Object.freeze({
@@ -431,8 +431,9 @@ function validateManifest(manifest) {
 
 function recoveryTlsDomain(manifest) {
   const domains = new Set(manifest.criticalFiles.flatMap((entry) => {
-    const match = /^recovery-config\/etc\/letsencrypt\/renewal\/(unlistedpro-st\.net|unlistedpro\.net|unlisted-pro\.net)\.conf$/.exec(entry.path);
-    return match ? [match[1]] : [];
+    const match = /^recovery-config\/etc\/letsencrypt\/renewal\/([^/]+)\.conf$/.exec(entry.path);
+    if (!match) return [];
+    return [activeTlsDomain({ NPAY_BACKUP_TLS_DOMAIN: match[1] })];
   }));
   if (domains.size !== 1) throw safeFailure("backup must identify one supported recovery TLS domain");
   return [...domains][0];

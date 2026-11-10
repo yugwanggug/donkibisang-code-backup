@@ -28,6 +28,7 @@ function childEnvironment(kind, source = process.env) {
       "PATH", "HOME", "LANG", "LC_ALL", "TZ", "DATABASE_URL", "SESSION_SECRET",
       "BACKUP_ENCRYPTION_PASSPHRASE", "R2_BACKUP_ACCESS_KEY_ID",
       "R2_BACKUP_SECRET_ACCESS_KEY", "R2_BACKUP_ENDPOINT", "R2_BACKUP_BUCKET",
+      "NPAY_BACKUP_TLS_DOMAIN",
     ])
     : new Set(["PATH", "HOME", "LANG", "LC_ALL", "TZ"]);
   for (const key of Object.keys(env)) {
