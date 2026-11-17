@@ -1,4 +1,5 @@
 export const STOCK_CODES: Record<string, string> = {
+  "에이엔에이치스트럭쳐": "0111R0",
   "채비": "0011T0", "두나무": "0020T0", "무신사": "0021T0", "제이비케이랩": "0030T0",
   "야놀자": "0040T0", "에너진": "0050T0", "넷마블에프앤씨": "0060T0", "오아시스": "0070T0",
   "빗썸": "0080T0", "컬리": "0090T0", "케이솔루션": "0100T0", "비바리퍼블리카": "0110T0",
@@ -35,6 +36,7 @@ export type SearchStock = { name: string; code: string };
 
 // The English brand is a search alias, not an unverified exchange/ticker code.
 const STOCK_SEARCH_ALIASES: Record<string, readonly string[]> = {
+  "에이엔에이치스트럭쳐": ["ANH", "ANH Structure"],
   "유캐스트": ["EUCAST"],
 };
 

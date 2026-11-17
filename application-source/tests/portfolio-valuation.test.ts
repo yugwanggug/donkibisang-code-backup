@@ -3,6 +3,24 @@ import assert from "node:assert/strict";
 import { applyPortfolioValuationPrices } from "../shared/portfolio-valuation-prices";
 import { portfolioValuationMiddleware } from "../server/portfolio-valuation-middleware";
 
+test("ANH explicitly approved valuation is available even without an upstream quote", () => {
+  const name = "에이엔에이치스트럭쳐";
+  const holding = Object.freeze({ quantity: 100, avgPrice: 10000 });
+  const original = Object.freeze({});
+  const res: any = { statusCode: 200, json: (body: any) => body };
+  portfolioValuationMiddleware({ body: { stockNames: [name] } } as any, res, () => {});
+  assert.deepEqual(res.json(original), { [name]: { currentPrice: 13600, changePercent: 0 } });
+  assert.deepEqual(original, {});
+  assert.deepEqual(holding, { quantity: 100, avgPrice: 10000 });
+  assert.equal(applyPortfolioValuationPrices({ [name]: { currentPrice: 1 } })[name].currentPrice,13600);
+  const unrequested: any = { statusCode: 200, json: (body: any) => body };
+  portfolioValuationMiddleware({ body: { stockNames: ["하나에어로다이나믹스"] } } as any, unrequested, () => {});
+  assert.equal(Object.hasOwn(unrequested.json({}), name), false);
+  const failed: any = { statusCode: 500, json: (body: any) => body };
+  portfolioValuationMiddleware({ body: { stockNames: [name] } } as any, failed, () => {});
+  assert.deepEqual(failed.json({ message: "error" }), { message: "error" });
+});
+
 test("Hana valuation supplies a missing requested quote and preserves purchase history", () => {
   const holding = Object.freeze({ quantity: 2000, avgPrice: 2500 });
   const input = Object.freeze({ "에스에프씨": { currentPrice: 36100 } });

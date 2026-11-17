@@ -202,6 +202,9 @@ export default function StockDetailPage() {
               <Card className="p-5 space-y-0 divide-y divide-[#f5f5f5]">
                 <h3 className="text-sm font-semibold text-[#444] pb-3">공모주 청약 정보</h3>
                 {[
+                  stockName === "에이엔에이치스트럭쳐"
+                    ? { label: "종목코드", value: "0111R0", icon: BarChart3 }
+                    : null,
                   ipoData!.startDate && ipoData!.endDate
                     ? { label: "청약기간", value: `${ipoData!.startDate} ~ ${ipoData!.endDate}`, icon: Calendar }
                     : null,

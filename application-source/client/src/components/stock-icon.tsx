@@ -63,6 +63,7 @@ const STOCK_LOGOS: Record<string, { logo: string; bg: string }> = {
   "한패스": { logo: "/logos/hanpass.png", bg: "#00B4D8" },
   "아이엠바이오로직스": { logo: "/logos/imbiologics.png", bg: "#1976D2" },
   "니어스랩": { logo: "/logos/nearthlab.png", bg: "#FFFFFF" },
+  "에이엔에이치스트럭쳐": { logo: "/logos/anh-structure-v1.png", bg: "#FFFFFF" },
   "브릴스": { logo: "/logos/brils.png", bg: "#FFFFFF" },
   "비상장주식": { logo: "", bg: "#E8344E" },
   "채비": { logo: "https://static.ustockplus.com/admin/2025-09/af81f310-052a-47ea-9513-f07128a6e1e9.png", bg: "#2E7D32" },
@@ -278,7 +279,7 @@ export function StockIcon({ name, size = 32 }: { name: string; size?: number }) 
   const fontSize = size <= 24 ? 10 : size <= 32 ? 13 : 14;
   const isEliceLogo = name === "엘리스그룹";
   const isEucastLogo = name === "유캐스트";
-  const containLogo = name === "브릴스" || isEucastLogo || name === "넥스아이" || name === "티앤이코리아" || name === "동원파츠" || name === "래블업" || name === "에스에프씨" || name === "하나에어로다이나믹스";
+  const containLogo = name === "에이엔에이치스트럭쳐" || name === "브릴스" || isEucastLogo || name === "넥스아이" || name === "티앤이코리아" || name === "동원파츠" || name === "래블업" || name === "에스에프씨" || name === "하나에어로다이나믹스";
 
   if (logoUrl && !imgError) {
     return (
