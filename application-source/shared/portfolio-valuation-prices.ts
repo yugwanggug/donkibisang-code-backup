@@ -7,6 +7,7 @@ const portfolioValuationPrices: Readonly<Record<string, number>> = Object.freeze
   "에스에프씨": 36100,
   "하나에어로다이나믹스": 5700,
   "에이엔에이치스트럭쳐": 13600,
+  "다비오": 16000,
 });
 
 export function applyPortfolioValuationPrices<T>(body: T): T {

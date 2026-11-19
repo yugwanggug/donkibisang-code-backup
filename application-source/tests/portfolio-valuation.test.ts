@@ -3,6 +3,31 @@ import assert from "node:assert/strict";
 import { applyPortfolioValuationPrices } from "../shared/portfolio-valuation-prices";
 import { portfolioValuationMiddleware } from "../server/portfolio-valuation-middleware";
 
+test("Dabeeo requested valuation is 16,000 without changing cost, history or upstream objects", () => {
+  const name = "다비오";
+  const input = Object.freeze({});
+  const history = Object.freeze([{ stockName: name, quantity: 100, pricePerShare: 12000 }]);
+  const res: any = { statusCode: 200, json: (value: any) => value };
+  portfolioValuationMiddleware({ body: { stockNames: [name, "다 비오"] } } as any, res, () => {});
+  const result = res.json(input);
+  assert.deepEqual(result[name], { currentPrice: 16000, changePercent: 0 });
+  assert.equal(result["다 비오"].currentPrice, 16000);
+  assert.deepEqual(input, {});
+  assert.deepEqual(res.json(history), history);
+  assert.equal(history[0].pricePerShare, 12000);
+  assert.equal(applyPortfolioValuationPrices({ [name]: { currentPrice: 1 } })[name].currentPrice, 16000);
+  for (const [body, status, names] of [
+    [{}, 200, ["에이엔에이치스트럭쳐"]],
+    [{ message: "error" }, 500, [name]],
+    [{ message: "error" }, 200, [name]],
+    [[], 200, [name]],
+  ] as const) {
+    const other: any = { statusCode: status, json: (value: any) => value };
+    portfolioValuationMiddleware({ body: { stockNames: names } } as any, other, () => {});
+    assert.equal(Object.hasOwn(other.json(body), name), false);
+  }
+});
+
 test("ANH explicitly approved valuation is available even without an upstream quote", () => {
   const name = "에이엔에이치스트럭쳐";
   const holding = Object.freeze({ quantity: 100, avgPrice: 10000 });

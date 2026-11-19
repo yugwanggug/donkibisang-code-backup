@@ -249,7 +249,7 @@ function buildDbCalEvents(dbStocks: IpoStock[]): CalEvent[] {
         ? `${stock.priceMin.toLocaleString()} ~ ${stock.priceMax.toLocaleString()}원`
         : "-",
       competition: stock.competitionRate || "-",
-      logoUrl: stock.stockName === "에이엔에이치스트럭쳐" ? "/logos/anh-structure-v1.png" : stock.stockName === "넥스아이" ? "/logos/nexi-v1.svg" : stock.stockName === "티앤이코리아" ? "/logos/tne-korea-v1.png" : stock.stockName === "동원파츠" ? "/logos/dongwon-parts-v1.png" : stock.stockName === "래블업" ? "/logos/lablup-v1.png" : stock.stockName === "에스에프씨" ? "/logos/sfc-v1.png" : stock.stockName === "하나에어로다이나믹스" ? "/logos/hana-aero-v1.png" : null,
+      logoUrl: stock.stockName === "다비오" ? "/logos/dabeeo-v1.png" : stock.stockName === "에이엔에이치스트럭쳐" ? "/logos/anh-structure-v1.png" : stock.stockName === "넥스아이" ? "/logos/nexi-v1.svg" : stock.stockName === "티앤이코리아" ? "/logos/tne-korea-v1.png" : stock.stockName === "동원파츠" ? "/logos/dongwon-parts-v1.png" : stock.stockName === "래블업" ? "/logos/lablup-v1.png" : stock.stockName === "에스에프씨" ? "/logos/sfc-v1.png" : stock.stockName === "하나에어로다이나믹스" ? "/logos/hana-aero-v1.png" : null,
       iconType: "square",
       isBar: true,
     });
