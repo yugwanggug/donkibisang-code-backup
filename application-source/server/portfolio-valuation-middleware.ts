@@ -5,6 +5,7 @@ const missingQuoteValuations: Readonly<Record<string, number>> = Object.freeze({
   "하나에어로다이나믹스": 5700,
   "에이엔에이치스트럭쳐": 13600,
   "다비오": 16000,
+  "마더스제약": 5000,
 });
 
 export function portfolioValuationMiddleware(req: Request, res: Response, next: NextFunction) {

@@ -1,4 +1,5 @@
 export const STOCK_CODES: Record<string, string> = {
+  "마더스제약": "",
   "다비오": "",
   "에이엔에이치스트럭쳐": "0111R0",
   "채비": "0011T0", "두나무": "0020T0", "무신사": "0021T0", "제이비케이랩": "0030T0",
@@ -37,6 +38,7 @@ export type SearchStock = { name: string; code: string };
 
 // The English brand is a search alias, not an unverified exchange/ticker code.
 const STOCK_SEARCH_ALIASES: Record<string, readonly string[]> = {
+  "마더스제약": ["MOTHERS", "MOTHERS PHARM"],
   "다비오": ["DABEEO"],
   "에이엔에이치스트럭쳐": ["ANH", "ANH Structure"],
   "유캐스트": ["EUCAST"],

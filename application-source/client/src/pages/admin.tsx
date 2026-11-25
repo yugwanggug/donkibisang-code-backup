@@ -30,6 +30,7 @@ const formatPct = (n: number) =>
   n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const KOREAN_STOCK_LIST = [
+  "마더스제약",
   "다비오",
   "에이엔에이치스트럭쳐",
   "하나에어로다이나믹스",
@@ -91,7 +92,7 @@ function StockTransactionDialog({
     : [];
 
   useEffect(() => {
-    if (!stockName || stockSearch || stockName === "다비오" || stockName === "에이엔에이치스트럭쳐" || stockName === "엘리스그룹" || stockName === "유캐스트" || stockName === "넥스아이" || stockName === "티앤이코리아" || stockName === "동원파츠" || stockName === "래블업" || stockName === "에스에프씨" || stockName === "하나에어로다이나믹스") { setFetchedLogoUrl(null); setLogoImgErr(false); return; }
+    if (!stockName || stockSearch || stockName === "마더스제약" || stockName === "다비오" || stockName === "에이엔에이치스트럭쳐" || stockName === "엘리스그룹" || stockName === "유캐스트" || stockName === "넥스아이" || stockName === "티앤이코리아" || stockName === "동원파츠" || stockName === "래블업" || stockName === "에스에프씨" || stockName === "하나에어로다이나믹스") { setFetchedLogoUrl(null); setLogoImgErr(false); return; }
     const t = setTimeout(() => {
       fetch(`/api/stock-logo-search?name=${encodeURIComponent(stockName)}`)
         .then(r => r.json())
